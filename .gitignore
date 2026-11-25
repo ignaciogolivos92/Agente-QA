@@ -1,0 +1,5 @@
+# El material del cliente y los entregables no se suben a GitHub
+material/*
+!material/.gitkeep
+entregables/*
+!entregables/.gitkeep
