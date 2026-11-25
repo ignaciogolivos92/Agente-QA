@@ -1,5 +1,18 @@
-# El material del cliente y los entregables no se suben a GitHub
+# Material del cliente, entregables, evidencias y conocimiento de las apps: no se suben a GitHub
 material/*
 !material/.gitkeep
 entregables/*
 !entregables/.gitkeep
+evidencias/*
+!evidencias/.gitkeep
+conocimiento/*
+!conocimiento/.gitkeep
+
+# Credenciales
+.env
+
+# Node y Playwright
+node_modules/
+test-results/
+playwright-report/
+playwright/.cache/
