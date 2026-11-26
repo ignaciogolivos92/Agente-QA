@@ -1,12 +1,14 @@
-# Material del cliente, entregables, evidencias y conocimiento de las apps: no se suben a GitHub
+# Material del cliente, entregables y evidencias: no se suben a GitHub.
+# conocimiento/ sí se sube: se respalda cada 4 días (scripts/respaldo-conocimiento.ps1).
 material/*
 !material/.gitkeep
 entregables/*
 !entregables/.gitkeep
 evidencias/*
 !evidencias/.gitkeep
-conocimiento/*
-!conocimiento/.gitkeep
+
+# Log del respaldo
+respaldo.log
 
 # Credenciales
 .env
