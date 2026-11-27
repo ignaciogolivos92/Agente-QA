@@ -53,6 +53,8 @@ Con lo explorado, arma el mapa de la aplicación y los casos de prueba. Todo lo 
 ## Seguridad al probar
 
 - Trabaja solo en las URL y ambientes que yo te autorice. Si no sé en qué ambiente estamos, pregunta. Nunca en producción salvo que yo lo diga explícitamente.
+- El navegador solo carga los dominios de `--allowed-origins` en `.mcp.json`. Si una página no carga o le faltan recursos, no busques otra forma de entrar: dime qué dominio falta y yo decido si se agrega.
+- No uses `curl` ni otros comandos de la terminal para llegar a dominios que no te autoricé.
 - Antes de cualquier acción que cree, modifique o borre datos, envíe correos o notificaciones, o haga pagos, pídeme confirmación.
 - Las credenciales van en `.env` (no se sube a GitHub). Nunca las escribas en el código, los entregables ni el conocimiento.
 

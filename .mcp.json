@@ -1,8 +1,12 @@
 {
   "mcpServers": {
     "playwright": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@playwright/mcp@latest", "--output-dir", "evidencias"]
+      "command": "node",
+      "args": [
+        "node_modules/@playwright/mcp/cli.js",
+        "--output-dir", "evidencias",
+        "--allowed-origins", "https://serveq-qa.tcit.cl"
+      ]
     }
   }
 }

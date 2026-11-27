@@ -2,7 +2,14 @@
   "permissions": {
     "deny": [
       "Edit(/material/**)",
-      "Write(/material/**)"
+      "Write(/material/**)",
+      "Bash(rm *material/*)",
+      "Bash(mv *material/*)",
+      "Bash(cp * material/*)",
+      "Bash(sed -i* *material/*)",
+      "Read(./.env)",
+      "Bash(cat .env)",
+      "Bash(* .env)"
     ]
   }
 }
