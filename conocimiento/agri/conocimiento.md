@@ -1,6 +1,6 @@
 # Conocimiento — AGRI (Farm Manager)
 
-Última actualización: 2026-11-30
+Última actualización: 2026-12-03
 
 ERP agrícola multi-tenant de TCIT. Desde el login se accede también a GRABIT, PAKIT, LIKIT y FREIT. Este documento cubre los módulos **Compras y tesorería**, **Bodegaje** y **Control de faenas**.
 
@@ -22,7 +22,31 @@ Acceso: la cuenta de `gh` `IgnacioGOlivos` es miembro de la organización TCIT. 
 |---|---|---|---|
 | Test (a confirmar) | https://as-admin-test.agri.cl/ | mismo host, `/api/v1/...` (según código) | El login redirige al SSO `accounts.agri.cl/users/sign_in` (correo corporativo o Google). |
 
-## Mapa de pantallas (menú, fuente: `web_client/app/containers/App/menuGroups.js`)
+## Mapa de pantallas (menú real del ambiente, leído el 2026-12-01; detalle en entregables/mapa-modulos-agri_2026-12-01.xlsx)
+Fuente: recorrido de solo lectura de las 96 pantallas (0 peticiones de escritura). El menú del ambiente difiere de master (`web_client/app/containers/App/menuGroups.js`).
+
+| Grupo | Pantallas (ruta) |
+|---|---|
+| Compras y tesorería | Egresos y recepciones (/invoices), Ingresos (/incomes), Órdenes de compra (/purchase_orders), Reporte de pagos (/payments), Reporte de aprobación OC (/purchase_orders_report), Reporte de flujo de caja (/cash_flow_report), Solicitudes de cotización (/quotations_request) |
+| Bodegaje | Guía de entrada (/goods_receipts), Guía de consumo (/goods_issues), Reporte de inventario (/inventory_report), Traspaso entre bodegas (/warehouse_transfers; según configuración warehouseTransfers), Reporte de consumo de productos (/product_consumption_report) |
+| Control de faenas | Faenas (/tasks), Tarja diaria (/tasks_creation), Tarja diaria móvil (/tasks_creation_mobile), Reporte de sueldos (/salary_report), Reporte de tratos (/additional_salary_report) |
+| Maquinaria | Faenas de maquinaria (/machine_tasks), Salidas de productos de maquinaria (/oil_receipts) |
+| Órdenes de aplicación | Reporte fitosanitario (/phytosanitary), Reporte de ingredientes activos (/active_components_report). **La lista /application_orders no está en el menú** (se abre por URL; avisa "No hay ítems de gasto marcados como Ítem de aplicación"). |
+| Control de cosechas | Registro de cosechas (/harvest_tags_list), Impresión de etiquetas QR (/printing_label), Asignación de jefes cosecha (/harvest_allowance), Reporte de rendimiento de cuarteles (/paddock_performance), Reporte de costo por kilo (/cost_per_kilo) |
+| Ganadería | Peso (/livestock_weights), Cabezas (/livestocks), Dashboard (/livestock_dashboard) |
+| Control de riego | Calicata (/pits), Evapotranspiración (/etos), Riego (/watering_control), Sondas de humedad (/moisture_probes). Sin sectores de riego cargados. /watering_dashboard existe fuera del menú. |
+| Cuaderno de campo | /field_notebook (calendario mes/semana/día) |
+| Pres y centros de costos | Resumen desviaciones de presupuestos (/budget_report: **página en blanco**), Desembolso mensual (/general_budget_report), Control de presupuesto (/budget_execution_report; carga con POST de consulta) |
+| Reportes | Dashboards (/dashboards) |
+| Mantenedores (38) | Actividades (/task_types), Bodegas (/warehouses), Categorías/Calibres (/categories), Clasificación agroquímicos (/agrochemical_product_categories), Categoría de CC (/cost_center_categories), Centros de costo (/cost_centers, 521), Contenedores de cosecha (/harvest_containers), Cuarteles (/paddocks), Clientes (/clients), Direcciones de envío (/shipping_addresses), Distribuciones (/cost_distributions), Empleados (/employees), Estimación de cosecha (/harvest_forecasts), Feriados (/holidays), Implementos de seguridad (/implement_items), Ingredientes activos (/active_components), Ítems de gasto (/expense_items, 241), Jornadas (/working_times), Métodos de pago (/payment_methods), Nebulizadoras (/machines), Notas (/notes), Lotes ganaderos (/livestock_batches), Organizaciones (/organizations), Presupuestos (/budgets), Productos (/products), Proveedores (/providers), Clasificación de proveedores (/provider_classifiers), Sectores de riego (/irrigation_areas), Tasa de interés (/vat_rates), Tipo de documentos (/taxable_types), Tipos de impuestos (/invoice_tax_types), Tractores (/tractors, título "Maquinaria"), Tratos (/extra_payment_types), Temporada Agrícola (/agricultural_seasons), Unidades (/units), Usuarios (/users), Firmas (/signatures), Configuración de Aprobación (/multiple_approval_setting) |
+| Historial de cambios | /versions (auditoría: tipo, usuario, acción, fecha, detalle) |
+| Cuenta | Configuraciones (/configs: horas mensuales por mes, horas extras, fecha de cierre, clima, decimales, límite de contenedores), Corrección de datos (/data_correction), Activar módulos (/activate_modules), Anuncios y notificaciones (/announcements) |
+
+- Módulos apagados en Activar módulos (01-12): Documentos, IoT, Informe a la medida, Datawarehouse.
+- Fuera del menú: /accumulations (Acopio, funciona), /application_orders, /watering_dashboard, /custom_bi (vacío), /datawarehouse (pide URL). Responden 302 (no disponibles): /machine_report, /iot_meteorology, /iot_humidity, /paddock_georeferences, /erp_control_area, /livestock_categories, /gps_devices, /farm_documents, /custom_report, /tasks_performance (Rendimiento por faenas, antes listado aquí).
+- No guardar ni ejecutar sin autorización: Cuenta > Configuraciones, Corrección de datos y Activar módulos afectan a todo el tenant.
+
+Tabla anterior (código master, 2026-11-25), conservada:
 | Módulo | Pantalla | Ruta | Permiso (grupo) |
 |---|---|---|---|
 | Compras y tesorería | Egresos y recepciones | `/invoices` | Compras y tesorería |
@@ -200,7 +224,28 @@ Zendesk público, 65 artículos (API: `/api/v2/help_center/es-419/articles.json`
 - Valida horas diarias (400 "Se superan las horas…"). Fecha min = cierre (reemplaza en silencio); sin max.
 - Datos de QA que quedan por pedido del usuario: faenas 114 (Prueba 3, 9 h) y 115 (Prueba 4, 4,5 h) del 30-11, "QA tarja …". Prueba 3 id 2769, Prueba 4 id 2770; CC SJ Ciruelos D Agen 2021 C09 id 6492; tipo Agrupador id 4595.
 
+## Reporte de consumo de productos (observado en la app, 2026-12-01, código `73f53bd`; sin artículo de ayuda)
+- Ruta /product_consumption_report. GET /api/v1/product_consumption_report (start_date, end_date, type_filter 0-3, warehouse_id, cost_center_selected[]); GET …/export (job + aviso "Puede descargar el archivo" con ícono que baja un .xlsx desde S3); GET …/softland; POST …/countable_tango.
+- Suma órdenes de aplicación (por end_time y paddock.cost_center), guías de consumo (sin traspasos), faenas de maquinaria y salidas de petróleo. Si van todos los CC, el servidor no filtra las guías (entran las sin CC).
+- Para que la búsqueda funcione en este ambiente hay que elegir pocos CC (≤ ~260). Datos de noviembre para cuadrar: OA ABAMAX 10 L $527.520 (CC 6492), guía 2 ABAMAX 2 L $20.000 (sin CC), guía 3 KASUMIN 20 L $39.800 (CC 6276).
+
+## Cambios en el código 02-03/12/2026 (Observado, código; vigilancia TCIT)
+Fuente: `TCIT/farm-manager` master hasta `e95c410532` (prod v1918 según #3620) y PRs abiertos. Informe: entregables/novedades-tcit_2026-12-03.md.
+| # | Cambio | Estado | Fuente |
+|---|---|---|---|
+| CH1 | Nuevo switch de cuenta "Distribución por hectárea por defecto en faenas, tarja diaria y salidas de petróleo" (`accounts.cost_distribution_by_ha`, Configuración › Funcionalidades). Si está apagado, Nueva faena, Crear múltiples, Tarja y Salida de petróleo ya **no** vienen con "Distribuir por hectárea" activado. Migración lo enciende solo en 20 tenants, entre ellos `as-admin` (no dice nada de `as-admin-test`). Responde en parte la duda "¿Distribuir por hectárea por defecto?" de faenas y tarja: es configurable por cuenta. | Observado (código) | #3612 (`d6a843c713`), #3619 (`6c988691fd`) |
+| CH2 | Faena por hectárea con CC sin potreros activos con área: ahora 400 "Los centros de costo seleccionados no tienen potreros activos con área; no se puede distribuir por hectárea" (antes ZeroDivisionError/500). | Observado (código) | #3611 |
+| CH3 | OC: el rango de aprobación (cuántas autorizaciones y si aparecen Aprobar/Rechazar) usa el total en moneda contable solo si la cuenta tiene `currencyCountable`; si no, el total en moneda local. Total del formulario y listado ajustados a la misma lógica. Toca la duda del 27-11 (rangos en USD o CLP) y E2. | Observado (código) | #3601 (`64841f19d5`), #3608 (`0bc8f6ec15`) |
+| CH4 | OC: al elegir el proveedor se carga su condición de pago; antes un `useEffect` la pisaba al abrir una OC existente (27 OC en 17 tenants quedaron sin condición de pago en prod). | Observado (código + PR) | #3619, cuerpo de #3620 |
+| CH5 | Egreso: si el IVA fue editado (`ivaEditedAt`), la vista muestra el IVA guardado y "-" en el IVA por línea, en vez del desglose calculado. | Observado (código) | #3619 |
+| CH6 | Egresos: el tipo de impuesto por defecto (si no hay uno configurado) pasa a ser el primero **recuperable**. Toggle NC/ND depende solo de crear/editar y del filtro SUTIL. | Observado (código) | #3606, #3602 |
+| CH7 | **PR abierto #3620 (no en master):** Configuración guardaba días trabajados vacíos y costo/horas extra 0 cuando el mes no tiene `monthly_hours_config`, pisando la cuenta; con `working_days` NULL `TaskCreateService` rechaza todas las faenas (pasó en terraida el 02-12). Arreglo: no enviar horas vacías y backend ignora valores vacíos o costo ≤ 0. Relación posible con E36 ("No se encuentran configuradas las horas mensuales…") y con F1/F2 (divisor de costo y tope mensual). | Observado (PR) | #3620 |
+| CH8 | **PR abierto #3620:** traspasos entre ambientes (`warehouse_transfers#another_tenant`, `#warehouse_transfer`) cambiaban al schema de los params sin validar; ahora origen = tenant del request y destino del mismo holding, si no 403. Proveedores (índice) serializaba la cuenta con secretos (tokens SII, Nubox, Buk, Likit, ERP, clave LEM); ahora sin secretos. Mismo patrón que E1. | Observado (PR) | #3620 |
+| CH9 | **PR abierto #3618:** Egreso: guardar antes de que cargue la cuenta muestra "La configuración de la cuenta aún no se carga…" (antes TypeError). Carga masiva de egresos con archivo ilegible: 400 visible (antes spinner eterno). Sync offline de cosecha con identificador repetido: importa el resto e informa la copia. | Observado (PR) | #3618 |
+
 ## Dudas abiertas
+- (2026-12-01, mapa) ¿La lista de Órdenes de aplicación (/application_orders) se sacó del menú a propósito? ¿"Resumen desviaciones de presupuestos" en blanco es conocido? ¿Acopio debe estar en el menú?
+- (2026-12-01, reporte de consumo) ¿Se pueden probar Softland, Inet Centralización y Tango (efectos contables)? ¿Las guías sin CC deben salir en el reporte? ¿Total de cantidad con unidades mezcladas?
 - (2026-11-30, tarja) ¿La tarja debe precargar las faenas del día y cómo se guarda una fila nueva sin reenviarlas? ¿Tarja con fecha futura y horas mensuales por mes? ¿Distribuir por hectárea activo por defecto? ¿Limpiar tabla sin confirmación?
 - (2026-11-30, guía de consumo) ¿Una guía aprobada se puede editar o eliminar? ¿Debe existir Desaprobar? ¿Número 0 permitido? ¿Fecha futura: avisar o bloquear?
 - (2026-11-30, faenas) ¿Se quitó a propósito Confirmar/Desconfirmar de la pantalla? ¿Faena de 0 h permitida y con bono? ¿Origen de la faena de 256 h? ¿Distribución por hectáreas por defecto?
@@ -260,6 +305,12 @@ Zendesk público, 65 artículos (API: `/api/v2/help_center/es-419/articles.json`
 | E34 (BUG-GCO-04) | Guía de consumo: diálogo de aprobación con la clave sin traducir "seguro-que-desea-aprobar N?" | Baja | idem |
 | E35 (BUG-TAR-02) | Tarja diaria: las filas prellenadas de otros empleados (faenas del día incompletas) bloquean Aceptar; solo sirve Limpiar tabla, que borra todo. Si se completan, se reenvían las faenas ajenas | Media (por confirmar) | entregables/pruebas-agri-tarja-diaria_2026-11-30.docx |
 | E36 (BUG-TAR-03) | Tarja diaria: con fecha futura (01-12, 15-12) responde 400 "No se encuentran configuradas las horas mensuales…" | Media (por confirmar) | idem |
+| E37 (BUG-RCP-01) | Reporte de consumo: con todos los CC (por defecto), Buscar manda 521 IDs en la URL (~14.700 car.) → 400; la tabla queda en $0 sin aviso. Con 260 CC funciona | Alta | entregables/pruebas-agri-reporte-consumo-productos_2026-12-01.docx |
+| E38 (BUG-RCP-02) | Reporte de consumo: Exportar Excel con todos los CC → 400, pero el aviso "Puede descargar el archivo" entrega el archivo de la exportación anterior | Alta | idem |
+| E39 (BUG-RCP-03) | Reporte de consumo: la API devuelve el precio unitario de OA invertido (consumed/cost_product; controller:42 y :439). La pantalla y el Excel lo recalculan | Baja | idem |
+| E40 | Resumen desviaciones de presupuestos (/budget_report): página en blanco | Media (por confirmar) | entregables/mapa-modulos-agri_2026-12-01.xlsx |
+| E41 | /signatures: recargar la página o abrirla por URL responde 404 (desde el menú funciona) | Baja | idem |
+| E42 | Después de abrir Mantenedores > Notas, el botón de menú quedó inaccesible (no se pudo abrir el menú hasta navegar por URL) | Baja (por reproducir) | idem |
 
 Regresión 2026-11-30 (evidencias/agri-GENR-log-regresion_2026-11-30.md): **siguen** E5, E8, E21, E22 (el campo ya no cambia a la vista, pero se envía 1000.0273; tras editar, price_change_day = 0) y E23.
 | E14 (BUG-OC-06) | OC: el servidor acepta PUT (monto de $5.000 a $49.996, sigue "Aprobada") y DELETE sobre una OC aprobada | Alta | entregables/pruebas-agri-ordenes-de-compra_2026-11-27_v2.docx |
@@ -300,3 +351,7 @@ Regresión 2026-11-30 (evidencias/agri-GENR-log-regresion_2026-11-30.md): **sigu
 - 2026-11-30 — En los botones de las filas de guías, el title se pierde después del hover (MUI Tooltip): usar el índice (Editar 0, Eliminar 1, Ver 2, Aprobar último) y comprobar el texto del diálogo. En la fecha del formulario `fill` no siempre aplica: teclear dígitos (ddmmaaaa) y leer el valor del POST. Para evaluar Aceptar, leer `button.disabled` después de quitar el foco, no `isEnabled()`.
 - 2026-11-30 — En pantallas que envían varios registros a la vez (tarja), proteger los datos ajenos con page.route sobre el POST: dejarlo pasar solo si trae los IDs autorizados y, si no, abortarlo y guardar el cuerpo como evidencia. Quitarlo al final con page.unroute.
 - 2026-11-30 — El usuario pidió no borrar los registros de la tarja (114, 115). Antes de limpiar al final de una prueba, revisar si el usuario pidió conservar los datos.
+- 2026-12-01 — En reportes con selector de CC, probar siempre con "todos" (por defecto) y medir el largo de la URL: con muchos IDs en GET el servidor responde 400 sin cuerpo. Para cuadrar un reporte, llamar a la API sin filtro de CC y comparar con los documentos de origen.
+- 2026-12-01 — Las descargas de Playwright quedan en evidencias/ con nombre automático: renombrarlas con el prefijo del flujo. Sin Python en el equipo, un .xlsx se lee descomprimiéndolo (unzip) y leyendo sheet1.xml y sharedStrings.xml con node.
+- 2026-12-03 — Antes de probar Faenas o Tarja, revisar el switch "Distribución por hectárea por defecto" en Configuración: desde #3612 cambia el estado inicial del formulario y explica diferencias entre tenants. Ojo: mientras #3620 no esté desplegado, **guardar Configuración puede borrar las horas de la cuenta** y dejar el tenant sin poder crear faenas: no guardar Configuración en el ambiente de test sin confirmarlo.
+- 2026-12-01 — Para recorrer muchas pantallas sin escribir: abrir cada una desde el menú (algunas rutas no cargan por URL directa) y registrar con page.on("request") toda petición que no sea GET. Las listas de mantenedores no usan <th>: leer el texto del main. Lotes de ~15 pantallas por llamada (cada una tarda ~6 s).
