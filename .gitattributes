@@ -1,0 +1,3 @@
+# conocimiento/ se escribe desde dos equipos. Al combinar, git conserva las líneas
+# de ambos lados en vez de marcar conflicto (puede dejar alguna línea repetida).
+conocimiento/**/*.md merge=union
