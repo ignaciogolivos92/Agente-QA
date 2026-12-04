@@ -85,5 +85,7 @@ Sin credenciales: esas van en `.env.<app>`.
 Separador `;`, UTF-8 con BOM. Encabezado:
 
 ```
-"ID";"Caso";"Tipo";"Modulo";"Estado";"Detalle_estado";"Ultima_ejecucion";"Evidencia";"Esperado";"Obtenido";"Documento";"Automatizado"
+"ID";"Accion";"Datos";"Resultado_esperado";"Pasos";"Tipo";"Modulo";"Estado";"Detalle_estado";"Ultima_ejecucion";"Evidencia";"Obtenido";"Documento";"Automatizado"
 ```
+
+`Accion`, `Datos`, `Resultado_esperado` y `Pasos` siguen el formato de `plantillas/caso-de-prueba.md`. En `Pasos`, los pasos van separados por ` | `.

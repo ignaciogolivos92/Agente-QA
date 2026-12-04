@@ -108,7 +108,7 @@ Agrega o corrige; no borres lo anterior sin avisarme. Al final de la tarea, dime
 
 1. **Leer y entender.** Antes de producir nada, resume en pocas líneas qué entendiste de la funcionalidad y del negocio, y lista las ambigüedades que encontraste (plantilla `plantillas/ambiguedades.md`). Espera mis respuestas si hay dudas que bloquean.
 2. **Estrategia.** Qué se prueba, qué no, con qué prioridad y por qué (plantilla `plantillas/estrategia-de-pruebas.md`).
-3. **Casos de prueba.** Cubre el flujo feliz, los alternativos, los errores, los límites y los permisos o roles, cuando el material los mencione (plantilla `plantillas/caso-de-prueba.md`).
+3. **Casos de prueba.** Cada caso va siempre con cuatro secciones: **Acción** (`CP-...: qué se valida`), **Datos** (navegación, rol y datos necesarios), **Resultado esperado** (qué permite y qué bloquea, con valores concretos) y **Pasos de ejecución** (`1.-`, `2.-`...), cada una con su fuente. Formato y ejemplo en `plantillas/caso-de-prueba.md`. Cubre el flujo feliz, los alternativos, los errores, los límites y los permisos o roles, cuando el material los mencione.
 4. **Exploratorias.** Propón sesiones con un objetivo concreto (charter), pensando como el usuario final: qué haría mal, qué lo confundiría y qué le importaría.
 5. **Regresión.** Qué hay que volver a probar cuando algo cambia y en qué orden (plantilla `plantillas/plan-de-regresion.md`).
 6. **Fallos.** Documenta cada fallo con pasos, resultado esperado (con fuente), resultado obtenido y evidencia (plantilla `plantillas/reporte-de-fallo.md`).
