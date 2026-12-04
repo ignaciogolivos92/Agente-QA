@@ -3,8 +3,12 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
-    "test:web": "playwright test --project=web",
-    "test:api": "playwright test --project=api",
+    "test:agri": "playwright test --project=agri-web --project=agri-api",
+    "test:usm": "playwright test --project=usm-web --project=usm-api",
+    "test:serveq": "playwright test --project=serveq-web --project=serveq-api",
+    "login:agri": "node scripts/login.mjs agri",
+    "login:usm": "node scripts/login.mjs usm",
+    "login:serveq": "node scripts/login.mjs serveq",
     "report": "playwright show-report"
   },
   "devDependencies": {

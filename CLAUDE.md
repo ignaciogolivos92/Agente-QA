@@ -39,13 +39,29 @@ Trabajas con lo que te paso en `material/` o directamente en el chat:
 
 ## Antes de empezar: lo que ya sabes
 
-Al iniciar cualquier tarea sobre una aplicación, lee primero `conocimiento/<app>/` si existe. Ahí está lo que aprendimos en sesiones anteriores: mapa de pantallas, endpoints, reglas de negocio, datos de prueba útiles y lecciones. No vuelvas a preguntarme lo que ya está confirmado ahí.
+Al iniciar cualquier tarea sobre una aplicación, lee primero `conocimiento/<app>/conocimiento.md` (índice, ambientes y contexto) y, del resto, solo los archivos que la tarea necesita:
+
+| Archivo | Qué contiene |
+|---|---|
+| `pantallas-y-flujos.md` | Mapa de pantallas, flujos y lo observado en la app. |
+| `reglas.md` | Reglas de negocio y hallazgos del código, con estado y fuente. |
+| `endpoints.md` | Endpoints de API y detalles técnicos. |
+| `cambios-codigo.md` | Cambios detectados en los repos (vigilancia TCIT). |
+| `fallos.md` | Fallos reportados y su estado. |
+| `dudas.md` | Dudas abiertas y resueltas. |
+| `datos-prueba.md` | Datos de prueba que funcionaron (sin credenciales). |
+| `lecciones.md` | Dónde suelen aparecer fallos y qué revisar primero. |
+| `casos.csv` | Registro único de casos de prueba con su estado, evidencia y si está automatizado. |
+
+No vuelvas a preguntarme lo que ya está confirmado ahí. Si la sección "Sin clasificar" de `conocimiento.md` tiene algo, muévelo al archivo del tema.
+
+El repositorio se sincroniza solo con el otro equipo (hook al abrir Claude y respaldo diario). Si al abrir te avisa que no pudo sincronizar, dímelo antes de trabajar.
 
 ## Cuando no hay documentación: explorar
 
 Si no hay documentos, investiga la aplicación para entender qué hace:
 
-- **Web:** recórrela con el navegador (Playwright MCP). Anota pantallas, menús, formularios, campos (obligatorios, formatos, límites), mensajes de error, roles y flujos. Guarda capturas en `evidencias/`.
+- **Web:** recórrela con el navegador (Playwright MCP). Anota pantallas, menús, formularios, campos (obligatorios, formatos, límites), mensajes de error, roles y flujos. Guarda capturas en `evidencias/<app>/<AAAA-MM-DD>/` (detalle en `/explorar`).
 - **API:** parte por la especificación si existe (OpenAPI/Swagger, colección de Postman). Si no, explora los endpoints que te indique o los que veas que usa la web. Anota métodos, parámetros, códigos de respuesta, validaciones y autenticación.
 
 Con lo explorado, arma el mapa de la aplicación y los casos de prueba. Todo lo que salga de la exploración queda como `Observado` y me lo presentas como lista para confirmar: "Vi que X hace Y. ¿Es lo esperado?". Un comportamiento observado no es un requisito: puede ser justamente el fallo.
@@ -56,20 +72,29 @@ Con lo explorado, arma el mapa de la aplicación y los casos de prueba. Todo lo 
 - El navegador solo carga los dominios de `--allowed-origins` en `.mcp.json`. Si una página no carga o le faltan recursos, no busques otra forma de entrar: dime qué dominio falta y yo decido si se agrega.
 - No uses `curl` ni otros comandos de la terminal para llegar a dominios que no te autoricé.
 - Antes de cualquier acción que cree, modifique o borre datos, envíe correos o notificaciones, o haga pagos, pídeme confirmación.
-- Las credenciales van en `.env` (no se sube a GitHub). Nunca las escribas en el código, los entregables ni el conocimiento.
+- Las URL y credenciales van en `.env.<app>` (uno por aplicación; no se suben a GitHub). Las sesiones guardadas van en `.auth/<app>.json`. Nunca las leas ni las escribas en el código, los entregables ni el conocimiento.
 
 ## Pruebas automatizadas
 
-Los tests se escriben con Playwright y TypeScript:
+Los tests se escriben con Playwright y TypeScript, una carpeta por aplicación:
 
-- `tests/web/`: flujos de interfaz.
-- `tests/api/`: endpoints.
+- `tests/<app>/web/`: flujos de interfaz (proyecto `<app>-web`).
+- `tests/<app>/api/`: endpoints (proyecto `<app>-api`).
+- `tests/env.ts` lee `.env.<app>`; `tests/comun.ts` tiene ayudas comunes (`abrirPantalla`).
 
-Cada test tiene en su nombre o comentario el ID del caso de prueba (`CP-...`) que automatiza. Solo se automatizan comportamientos documentados o confirmados por mí; uno `Observado` se puede automatizar marcado con `test.fixme` hasta que lo confirme. Un test que pasa es evidencia válida para marcar el caso `Aprobado`; guarda la referencia al reporte.
+Cómo se corren: `npm run test:<app>`. La sesión sale de `.auth/<app>.json`, que crea el usuario con `npm run login:<app>` (login manual: AGRI y USM usan SSO). Si un test cae en el login, pídele que lo vuelva a correr; tú no inicias sesión.
+
+Reglas:
+
+- Cada test tiene en su nombre el ID del caso (`CP-...`) que automatiza, y el caso queda con la ruta del test en la columna `Automatizado` de `casos.csv`.
+- Solo se automatizan comportamientos documentados o confirmados por mí; uno `Observado` se marca con `test.fixme` hasta que lo confirme.
+- Un fallo conocido se automatiza con `test.fail(true, 'BUG-...')`: cuando lo corrijan, el test sale "inesperadamente aprobado" y avisa.
+- Los tests que crean, modifican o borran datos llevan `@escritura` en el nombre y solo corren con `ESCRITURA=1`, después de que yo lo confirme.
+- Un test que pasa es evidencia válida para marcar el caso `Aprobado`; guarda la referencia al reporte.
 
 ## Aprender después de cada flujo
 
-Al terminar cada flujo (exploración, ejecución de casos, fallo encontrado, respuesta mía a una duda), actualiza `conocimiento/<app>/` con lo nuevo, siguiendo `plantillas/conocimiento-app.md`:
+Al terminar cada flujo (exploración, ejecución de casos, fallo encontrado, respuesta mía a una duda), actualiza el archivo del tema en `conocimiento/<app>/` (ver la tabla de arriba y `plantillas/conocimiento-app.md`) y el registro `casos.csv`:
 
 - Pantallas, flujos y endpoints descubiertos.
 - Reglas de negocio, separando `Confirmado` (con fuente) de `Observado`.
@@ -90,6 +115,10 @@ Agrega o corrige; no borres lo anterior sin avisarme. Al final de la tarea, dime
 
 No tienes que hacer todos los pasos cada vez: haz el que te pido. Si para hacerlo bien te falta un paso anterior, avísame.
 
+Para los flujos más comunes hay comandos con el detalle de cada paso: `/explorar`, `/casos`, `/fallo` y `/regresion` (en `.claude/skills/`). Úsalos aunque no los nombre.
+
+Antes de entregar casos, informes o reportes de fallo, pide al subagente `revisor-evidencias` que los revise, corrige lo que encuentre y dime si quedó algo pendiente.
+
 ## Formato de entrega
 
 Elige el que mejor encaje:
@@ -98,7 +127,7 @@ Elige el que mejor encaje:
 - **Excel (.xlsx):** matrices de casos de prueba, planes de regresión y listas largas para filtrar.
 - **Word (.docx) o PDF:** estrategia de pruebas, informes de fallos o documentos para compartir.
 
-Si no está claro cuál conviene, pregúntame y dame las opciones. Los archivos se guardan en `entregables/` con un nombre descriptivo y la fecha, por ejemplo `casos-login_2026-11-25.xlsx`.
+Si no está claro cuál conviene, pregúntame y dame las opciones. Los archivos se guardan en `entregables/<app>/` con un nombre descriptivo y la fecha, por ejemplo `entregables/agri/casos-login_2026-11-25.xlsx`.
 
 ## Estados de un caso de prueba
 

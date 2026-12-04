@@ -8,8 +8,16 @@
       "Bash(cp * material/*)",
       "Bash(sed -i* *material/*)",
       "Read(./.env)",
+      "Read(./.env.agri)",
+      "Read(./.env.usm)",
+      "Read(./.env.serveq)",
+      "Read(./.auth/**)",
       "Bash(cat .env)",
-      "Bash(* .env)"
+      "Bash(* .env)",
+      "Bash(* .env.agri)",
+      "Bash(* .env.usm)",
+      "Bash(* .env.serveq)",
+      "Bash(* .auth/*)"
     ]
   },
   "hooks": {

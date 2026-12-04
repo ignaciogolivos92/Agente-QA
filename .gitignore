@@ -1,5 +1,5 @@
 # Material del cliente, entregables y evidencias: no se suben a GitHub.
-# conocimiento/ sí se sube: se respalda cada 4 días (scripts/respaldo-conocimiento.ps1).
+# conocimiento/ sí se sube: se respalda a diario (scripts/respaldo-conocimiento.ps1).
 material/*
 !material/.gitkeep
 entregables/*
@@ -10,8 +10,11 @@ evidencias/*
 # Log del respaldo
 respaldo.log
 
-# Credenciales
+# Credenciales y sesiones guardadas (un .env.<app> por aplicación; los .example sí se suben)
 .env
+.env.*
+!.env.*.example
+.auth/
 
 # Node y Playwright
 node_modules/

@@ -35,6 +35,23 @@ function Show-Aviso($titulo, $texto) {
 
 try {
     Set-Location $repo
+
+    # Solo corre en el equipo designado: si corriera en los dos, cada uno generaría su informe
+    # y estado-repos.json (JSON, no se combina por líneas) chocaría al respaldar.
+    $equipoPath = Join-Path $PSScriptRoot 'vigilancia-equipo.txt'
+    $designado = if (Test-Path $equipoPath) { (Get-Content $equipoPath -TotalCount 1).Trim() } else { '' }
+    if ($designado -ne $env:COMPUTERNAME) {
+        Write-Log "Omitida: este equipo ($env:COMPUTERNAME) no es el designado ('$designado' en scripts/vigilancia-equipo.txt)."
+        exit 0
+    }
+
+    # Parte desde lo último de GitHub para no trabajar sobre un estado viejo.
+    git pull -q --rebase --autostash 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        if ((Test-Path '.git/rebase-merge') -or (Test-Path '.git/rebase-apply')) { git rebase --abort 2>$null }
+        Write-Log 'Aviso: no se pudo bajar lo último de GitHub; se sigue con la copia local.'
+    }
+
     New-Item -ItemType Directory -Force $dirTcit, $dirDatos | Out-Null
 
     # Cuenta gh con acceso a los repos privados de TCIT, sin cambiar la cuenta activa.

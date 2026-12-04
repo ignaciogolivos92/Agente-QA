@@ -5,7 +5,7 @@
       "args": [
         "node_modules/@playwright/mcp/cli.js",
         "--output-dir", "evidencias",
-        "--allowed-origins", "https://serveq-qa.tcit.cl"
+        "--allowed-origins", "https://serveq-qa.tcit.cl;https://as-admin-test.agri.cl;https://accounts.agri.cl;https://accounts.google.com;https://plataformavcmtest.usm.cl;https://backend-plataformavcmtest.usm.cl;https://login.microsoftonline.com;https://aadcdn.msftauth.net"
       ]
     }
   }

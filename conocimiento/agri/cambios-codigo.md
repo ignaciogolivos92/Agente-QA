@@ -1,0 +1,26 @@
+# AGRI (Farm Manager) — Cambios en el código
+
+Cambios detectados en los repos (vigilancia TCIT) y su impacto para QA. Índice y contexto general en [conocimiento.md](conocimiento.md).
+
+## Cambios en el código 02-03/12/2026 (Observado, código; vigilancia TCIT)
+Fuente: `TCIT/farm-manager` master hasta `e95c410532` (prod v1918 según #3620) y PRs abiertos. Informe: entregables/novedades-tcit_2026-12-03.md.
+| # | Cambio | Estado | Fuente |
+|---|---|---|---|
+| CH1 | Nuevo switch de cuenta "Distribución por hectárea por defecto en faenas, tarja diaria y salidas de petróleo" (`accounts.cost_distribution_by_ha`, Configuración › Funcionalidades). Si está apagado, Nueva faena, Crear múltiples, Tarja y Salida de petróleo ya **no** vienen con "Distribuir por hectárea" activado. Migración lo enciende solo en 20 tenants, entre ellos `as-admin` (no dice nada de `as-admin-test`). Responde en parte la duda "¿Distribuir por hectárea por defecto?" de faenas y tarja: es configurable por cuenta. | Observado (código) | #3612 (`d6a843c713`), #3619 (`6c988691fd`) |
+| CH2 | Faena por hectárea con CC sin potreros activos con área: ahora 400 "Los centros de costo seleccionados no tienen potreros activos con área; no se puede distribuir por hectárea" (antes ZeroDivisionError/500). | Observado (código) | #3611 |
+| CH3 | OC: el rango de aprobación (cuántas autorizaciones y si aparecen Aprobar/Rechazar) usa el total en moneda contable solo si la cuenta tiene `currencyCountable`; si no, el total en moneda local. Total del formulario y listado ajustados a la misma lógica. Toca la duda del 27-11 (rangos en USD o CLP) y E2. | Observado (código) | #3601 (`64841f19d5`), #3608 (`0bc8f6ec15`) |
+| CH4 | OC: al elegir el proveedor se carga su condición de pago; antes un `useEffect` la pisaba al abrir una OC existente (27 OC en 17 tenants quedaron sin condición de pago en prod). | Observado (código + PR) | #3619, cuerpo de #3620 |
+| CH5 | Egreso: si el IVA fue editado (`ivaEditedAt`), la vista muestra el IVA guardado y "-" en el IVA por línea, en vez del desglose calculado. | Observado (código) | #3619 |
+| CH6 | Egresos: el tipo de impuesto por defecto (si no hay uno configurado) pasa a ser el primero **recuperable**. Toggle NC/ND depende solo de crear/editar y del filtro SUTIL. | Observado (código) | #3606, #3602 |
+| CH7 | **PR abierto #3620 (no en master):** Configuración guardaba días trabajados vacíos y costo/horas extra 0 cuando el mes no tiene `monthly_hours_config`, pisando la cuenta; con `working_days` NULL `TaskCreateService` rechaza todas las faenas (pasó en terraida el 02-12). Arreglo: no enviar horas vacías y backend ignora valores vacíos o costo ≤ 0. Relación posible con E36 ("No se encuentran configuradas las horas mensuales…") y con F1/F2 (divisor de costo y tope mensual). | Observado (PR) | #3620 |
+| CH8 | **PR abierto #3620:** traspasos entre ambientes (`warehouse_transfers#another_tenant`, `#warehouse_transfer`) cambiaban al schema de los params sin validar; ahora origen = tenant del request y destino del mismo holding, si no 403. Proveedores (índice) serializaba la cuenta con secretos (tokens SII, Nubox, Buk, Likit, ERP, clave LEM); ahora sin secretos. Mismo patrón que E1. | Observado (PR) | #3620 |
+| CH9 | **PR abierto #3618:** Egreso: guardar antes de que cargue la cuenta muestra "La configuración de la cuenta aún no se carga…" (antes TypeError). Carga masiva de egresos con archivo ilegible: 400 visible (antes spinner eterno). Sync offline de cosecha con identificador repetido: importa el resto e informa la copia. | Observado (PR) | #3618 |
+
+**Actualización 2026-12-04** (informe: entregables/novedades-tcit_2026-12-04.md): CH7, CH8 y CH9 ya **están en master** (#3620 y #3618 mergeados el 03-12 17:13Z). No sabemos si están desplegados en `as-admin-test`.
+| # | Cambio | Estado | Fuente |
+|---|---|---|---|
+| CH10 | Registro de cosechas (/harvest_tags_list, `TagList.js`): guías y fichas de la más nueva a la más antigua; modo acopio oculta fichas ya acopiadas (y guías con todo acopiado); vuelven checkbox de acopio, checkbox de borrado múltiple (fichas con guía atenuadas y no marcables), punto amarillo "Registro ya acopiado" y botón PDF por ficha dentro de la guía; no se muestran guías sin fichas. Backend sin cambios (`order(date: :desc)`). El PR no se probó en navegador. | Observado (PR) | #3625 (`fe45cab`) |
+| CH11 | Exportación de egresos: `first_call` se compara como string y el frontend envía `firstCall` (por defecto false); de eso depende que se aplique el filtro `accounted`. | Observado (PR) | #3624 |
+| CH12 | Integración Inet (procesos programados): token Inet por registro/factura, rakes separados (consumo, contabilizables, libro de compras), timeout de 300 s en la primera llamada a cada host dormido (resto 30 s); el error de timeout pide verificar en Inet antes de reintentar. | Observado (PR) | #3623, #3627 |
+| CH13 | Índice único en `harvest_tags.hash_idempotence` (base de la deduplicación de la sync offline de CH9). | Observado (código) | `28ad384` |
+| CH14 | Solo `puc-main`: GET `/api/v1/users/:id/notifications` respondía 500 con permisos booleanos y Usuarios › Editar mostraba "Error de servidor" con Aceptar deshabilitado (tenant `qa`). No aplica a master (el modelo no existe ahí). | Observado (PR) | #3628 |

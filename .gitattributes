@@ -1,3 +1,6 @@
 # conocimiento/ se escribe desde dos equipos. Al combinar, git conserva las líneas
 # de ambos lados en vez de marcar conflicto (puede dejar alguna línea repetida).
 conocimiento/**/*.md merge=union
+# Registro de casos: si los dos equipos cambian el mismo caso, quedan las dos filas con el mismo ID;
+# el agente deja la más reciente (columna Ultima_ejecucion).
+conocimiento/**/*.csv merge=union

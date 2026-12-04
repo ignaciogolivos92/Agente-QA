@@ -1,6 +1,6 @@
 ﻿# Conocimiento — Organización TCIT en GitHub
 
-Última actualización: 2026-12-03
+Última actualización: 2026-12-04
 
 Catálogo de repos de la organización `TCIT` (acceso con la cuenta gh `IgnacioGOlivos`). Lo mantiene `scripts/vigilancia-tcit.ps1`.
 La línea base sale de `gh repo list TCIT` (nombre, descripción, lenguaje, último push). Lo demás es `Observado` en el código salvo que diga `Confirmado`.
@@ -229,6 +229,7 @@ La línea base sale de `gh repo list TCIT` (nombre, descripción, lenguaje, últ
 | transport-manager | — | HTML | no | 2017-09-22 | Sin analizar |
 | ttn-google-cloud-integration-js | — | JavaScript | no | 2023-03-02 | Sin analizar |
 | ui | Contratos de UI/UX | TypeScript | no | 2026-11-04 | Sin analizar |
+| udla-convalidaciones | — | TypeScript | no | 2026-12-03 | Convalidación de asignaturas para la Universidad de Las Américas (UDLA): OCR de certificados y programas, propuesta de equivalencias (historial + similitud semántica con pgvector), validación del director académico, aceptación del postulante y registro en Banner. NestJS + BullMQ + Drizzle/PostgreSQL 16, React SPA (`/applicant`, `/staff`), OCR en Python, Terraform en AWS de UDLA. Mocks OpenAPI de Banner y ADPRO. Sin relación con apps que probamos. Observado (README). |
 | unificado.agri.cl | — | CSS | no | 2019-12-18 | Sin analizar |
 | urbac | — | JavaScript | no | 2020-06-03 | Sin analizar |
 | validacertificado | — | TypeScript | no | 2026-04-07 | Sin analizar |
@@ -248,6 +249,12 @@ La línea base sale de `gh repo list TCIT` (nombre, descripción, lenguaje, últ
 | 2026-12-03 | farm-manager | #3619 (en master, prod v1918): condición de pago de la OC se toma del proveedor al elegirlo (antes se borraba al abrir una OC); IVA editado en egreso se muestra tal cual. | Re-probar OC editar y vista de egreso | TCIT/farm-manager#3619 |
 | 2026-12-03 | farm-manager | PR abierto #3620 (hotfix): Configuración borraba horas de la cuenta (`working_days`, `monthly_hours_cost`, `extra_hours`), traspasos entre ambientes sin control de tenant (ahora 403) y Proveedores enviaba secretos de la cuenta. PR abierto #3618: errores Sentry en facturas, carga masiva y cosecha offline. | Alto: afecta costo/tope de faenas y seguridad | TCIT/farm-manager#3620, #3618 |
 | 2026-12-02/03 | farm-manager (`puc-main`) | WhatsApp: botones de aprobación vía MCP y retiro de la ventana de reversión; test de presupuesto; merge de master pendiente (#3616). | Fuera del alcance actual | TCIT/farm-manager#3613, #3614, #3615, #3617 |
+| 2026-12-03 | farm-manager | #3620 y #3618 **mergeados a master** (17:13Z): Configuración ya no borra horas, traspasos entre ambientes con control de tenant (403), Proveedores sin secretos; errores Sentry de facturas, carga masiva y cosecha offline. Datos reparados con SQL manual tras el deploy. | Alto: re-probar Configuración (sin guardar), Proveedores y E36 | TCIT/farm-manager#3620, #3618 |
+| 2026-12-03/04 | farm-manager | Registro de cosechas: lo más nuevo primero, modo acopio oculta lo acopiado, vuelven checkboxes de acopio y borrado múltiple y el PDF por ficha (#3625). Exportación de egresos respeta `firstCall` (#3624). Inet: token por registro, rakes separados, timeout 300 s para hosts dormidos (#3623, #3627). Índice único `harvest_tags.hash_idempotence`. | Medio (cosecha fuera de alcance aún); bajo para Inet | TCIT/farm-manager#3625, #3624, #3623, #3627, `28ad384` |
+| 2026-12-04 | farm-manager (`puc-main`) | `visible_to?` con permisos booleanos daba 500 en notificaciones del usuario (Usuarios › Editar "Error de servidor"); migración 20261103140100 corregida. No aplica a master. | Fuera del alcance actual | TCIT/farm-manager#3628, #3629 |
+| 2026-12-03 | udla-convalidaciones | Repo nuevo (ver catálogo). | Ninguno | TCIT/udla-convalidaciones (README) |
+| 2026-12-03 | pakit | Suite de automatización de Agrichile migrada a master; Modo PDF y pantalla V1 de procesos solo con `AUTOMATION_SUITE`. | Ninguno por ahora (PAKIT se abre desde el login de AGRI) | TCIT/pakit#559, #566, #567 |
+| 2026-12-03 | court-payroll | Login SSO TCIT vía Doorkeeper además del login con contraseña. | Ninguno | TCIT/court-payroll#513 |
 
 ## Lecciones aprendidas
 - 2026-12-03 — El archivo de datos del script dijo "sin commits nuevos en master" para farm-manager, pero la misma consulta (`commits?sha=master&since=…`) devolvió 30 commits y 12 PRs mergeados. El script oculta errores de `gh` (`2>$null`): no fiarse de "sin commits"; verificar siempre con `gh pr list --state all` y `commits?since=`.

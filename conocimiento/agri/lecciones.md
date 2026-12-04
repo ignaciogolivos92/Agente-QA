@@ -1,0 +1,45 @@
+# AGRI (Farm Manager) — Lecciones aprendidas
+
+Dónde suelen aparecer fallos, pasos inestables y qué revisar primero. Índice y contexto general en [conocimiento.md](conocimiento.md).
+
+## Lecciones aprendidas
+- 2026-11-26 — La lógica de AGRI está en controladores grandes (`tasks` 2.500 líneas, `invoices` 2.200), no en los modelos. Para encontrar una regla, busca `error:` en el controlador.
+- 2026-11-26 — Varias reglas dependen de la configuración de la cuenta (Account/Setting). Antes de probar, anota qué opciones tiene activas el tenant.
+- 2026-11-26 — Antes de crear o aprobar OC en AGRI, confirmar si el ambiente despacha correos: crear una OC notifica a admins/secretarias y aprobar notifica al aprobador, y hay usuarios reales del cliente.
+- 2026-11-26 — Automatización: los botones de fila del listado de SC no tienen aria-label (usar el índice: 0 Ver, 1 Editar, 2 Eliminar, 3 More). Los de OC sí tienen title. Los formularios son a pantalla completa y Escape cierra el formulario completo.
+- 2026-11-26 — Al hacer clic en un selector antes de que carguen los datos aparece "No options" (no es fallo): esperar o escribir para filtrar.
+- 2026-11-26 — Los toasts de error duran menos de 1 s: capturarlos con un ciclo de espera corta inmediatamente después del clic.
+- 2026-11-27 — Formularios OC: `fill()` no dispara el onChange de cantidad y precio (el botón Aceptar de la línea sigue deshabilitado). Hay que hacer clic y teclear (`keyboard.type`). Los selects de react-select se abren con focus + tecleo, porque el label intercepta el clic.
+- 2026-11-27 — Hay dos botones "Aceptar": el primero agrega la línea y `[data-cy="accept-button"]` guarda la OC. Cancelar es `[data-cy="cancel-button"]`. En la fila del listado, el botón 0 es Editar y el 1 es Eliminar (si la OC no tiene autorizaciones).
+- 2026-11-27 — El estado de redux del formulario de OC sobrevive a Cancelar: antes de cada caso de edición, recargar la página.
+- 2026-11-27 — La API usa devise_token_auth con tokens que rotan: capturar los headers de una petición de la app (page.on('request')) justo antes de usarlos; tras una recarga caducan (401).
+- 2026-11-27 — Para probar reglas del servidor sin tocar datos ajenos, interceptar el PUT de una OC propia con `page.route` y modificar el cuerpo.
+- 2026-11-27 — Login al SSO desde Playwright: `require` e `import` no funcionan en run_code. Leer `.env` abriendo `file:///…/.env` en otra pestaña; las credenciales nunca pasan por el chat. Después de 2 intentos fallidos, parar y pedir al usuario que inicie sesión (para no bloquear la cuenta).
+- 2026-11-27 — Los botones con Tooltip de MUI pierden el atributo `title` después del primer hover. Hay que ubicarlos por índice de fila (Aprobar = botón 2 en una OC pendiente) y comprobar el texto del diálogo antes de confirmar.
+- 2026-11-27 — El ambiente test es compartido: otros usuarios crean y modifican OC mientras se prueba. Conviene hacer la prueba destructiva (aprobar → DELETE) en una sola ejecución, sin pausas, y verificar el estado por API justo antes.
+- 2026-11-27 — El listado filtra con `start_date` igual a la hora actual. Para consultar una OC por API, usar un rango de fechas propio.
+- 2026-11-26 — Los tests automáticos existentes (Cypress 2023) solo cubren mantenedores, así que estos tres módulos no tienen cobertura e2e.
+- 2026-11-27 — Reporte de pagos: el menú ⋮ queda abierto e intercepta clics; pulsar Escape antes de abrir otra fila. El método de pago es un `<select>` nativo: usar `selectOption`, no clic. Las capturas de elemento con `[role="dialog"]` pueden recortar otra zona: preferir captura de página y leer `disabled` del botón.
+- 2026-11-27 — No confiar en `isEnabled()` justo después de teclear: confirmar con captura. En pagos, Aceptar se ve habilitado pero bloquea al pulsar.
+- 2026-11-27 — Fallos de fecha de cierre reemplazada en silencio (E5) aparecen en guías, OC y pagos: revisar en cada formulario con fecha.
+- 2026-11-27 — **Nunca usar `nth(findIndex(...))` sin comprobar que el índice sea ≥ 0**: `nth(-1)` apunta a la última fila. Así se eliminó por error la guía 3 (propia) en vez de abrir la guía 2. Verificar además el número en el formulario antes de guardar o eliminar.
+- 2026-11-27 — Solo actuar sobre registros propios salvo autorización explícita: el clasificador bloquea guardar o eliminar registros ajenos (guía 2).
+- 2026-11-27 — Formulario de línea: el input de precio comparte contenedor con "Exento de IVA"; ubicarlo con `[role="dialog"] input[type="number"]:not(#qty-input):not([name="number"])`. Tras elegir un producto, el label "Producto" deja de coincidir con `^Producto$`: cancelar y reabrir para otra consulta.
+- 2026-11-27 — Para revisar stock sin escribir: abrir "Nueva guía", elegir producto y bodega, leer "Stock: N" y cancelar; o mirar GET /api/v1/inventory/index en el Reporte de inventario.
+- 2026-11-30 — Antes de marcar algo "por confirmar", buscar en el centro de ayuda (API de Zendesk, JSON, sin login). Cubre poco de compras y bodegaje, pero sirve como fuente para reglas de inventario, pagos y correos de OC.
+- 2026-11-30 — Antes de una regresión, comparar el commit analizado con origin/master (`git diff --stat`), pero recordar que QA corre otra rama: la verdad es la app. La sesión de AGRI dura menos de 3 días; pedir al usuario que inicie sesión.
+- 2026-11-30 — En un ambiente compartido, elegir para las pruebas un producto y bodega que nadie esté usando, para que la restricción de inventario no bloquee documentos ajenos.
+- 2026-11-30 — Patrón repetido en AGRI: la pantalla oculta Editar/Eliminar según el estado (OC aprobada, faena confirmada), pero el servidor no lo valida. Probarlo por API en cada módulo con estados.
+- 2026-11-30 — Patrón repetido: el formulario de edición muestra vacíos campos que sí están guardados (folio de pago, tipo de faena). Revisar siempre que al abrir Editar se vean todos los valores.
+- 2026-11-30 — En Faenas, Escape cierra el formulario completo; para cerrar listas usar Tab. Los campos con valor ya no coinciden con `^Etiqueta$`: ubicar inputs por id (employeeId, workingTimeId, expenseItemId, taskTypeId, costDistributionId) o por valor.
+- 2026-11-30 — El ambiente de test cambia durante el día sin aviso (BUG-FAE-01 desapareció entre la mañana y la tarde). Al iniciar cada sesión, anotar el hash de `main.*.js` y su last-modified para poder probar un despliegue. Las opciones de react-select se ubican con `[id*="-option-"]`, no con role=option.
+- 2026-11-30 — Al reutilizar un formulario para varios casos, los datos arrastrados contaminan el resultado (bono de Prueba en la faena de Prueba 1). Para cada caso, abrir un formulario nuevo; si se cambia un campo con efectos (empleado), revisar la tabla de pagos extra antes de guardar.
+
+- 2026-11-30 — En los botones de las filas de guías, el title se pierde después del hover (MUI Tooltip): usar el índice (Editar 0, Eliminar 1, Ver 2, Aprobar último) y comprobar el texto del diálogo. En la fecha del formulario `fill` no siempre aplica: teclear dígitos (ddmmaaaa) y leer el valor del POST. Para evaluar Aceptar, leer `button.disabled` después de quitar el foco, no `isEnabled()`.
+- 2026-11-30 — En pantallas que envían varios registros a la vez (tarja), proteger los datos ajenos con page.route sobre el POST: dejarlo pasar solo si trae los IDs autorizados y, si no, abortarlo y guardar el cuerpo como evidencia. Quitarlo al final con page.unroute.
+- 2026-11-30 — El usuario pidió no borrar los registros de la tarja (114, 115). Antes de limpiar al final de una prueba, revisar si el usuario pidió conservar los datos.
+- 2026-12-01 — En reportes con selector de CC, probar siempre con "todos" (por defecto) y medir el largo de la URL: con muchos IDs en GET el servidor responde 400 sin cuerpo. Para cuadrar un reporte, llamar a la API sin filtro de CC y comparar con los documentos de origen.
+- 2026-12-01 — Las descargas de Playwright quedan en evidencias/ con nombre automático: renombrarlas con el prefijo del flujo. Sin Python en el equipo, un .xlsx se lee descomprimiéndolo (unzip) y leyendo sheet1.xml y sharedStrings.xml con node.
+- 2026-12-03 — Antes de probar Faenas o Tarja, revisar el switch "Distribución por hectárea por defecto" en Configuración: desde #3612 cambia el estado inicial del formulario y explica diferencias entre tenants. Ojo: mientras #3620 no esté desplegado, **guardar Configuración puede borrar las horas de la cuenta** y dejar el tenant sin poder crear faenas: no guardar Configuración en el ambiente de test sin confirmarlo.
+- 2026-12-04 — Los PR de hotfix de farm-manager suelen declarar "No se probó en el navegador" (#3620, #3625): son buenos candidatos para la primera verificación en la app después del deploy. Antes de re-probar, confirmar que el ambiente tiene el commit (hash de `main.*.js`).
+- 2026-12-01 — Para recorrer muchas pantallas sin escribir: abrir cada una desde el menú (algunas rutas no cargan por URL directa) y registrar con page.on("request") toda petición que no sea GET. Las listas de mantenedores no usan <th>: leer el texto del main. Lotes de ~15 pantallas por llamada (cada una tarda ~6 s).
